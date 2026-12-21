@@ -84,6 +84,22 @@
     ['Sistema'], ['config', 'Configurações', 'gear']
   ];
 
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sim() { return window.Demo ? Demo.get() : {}; }
+  function alertasSim() {
+    var d = sim(), h = '';
+    if (d.agendamento) h += '<li><span>Solicitação de agendamento (simulação)<small>' + esc(d.agendamento.servico) + ' · ' + esc(d.agendamento.data) + ' ' + esc(d.agendamento.hora) + '</small></span><a class="btn btn-contorno btn-sm" href="#/agenda">Ver</a></li>';
+    if (d.remarcacao) h += '<li><span>Pedido de remarcação (simulação)<small>Paciente Exemplo · ' + esc(d.remarcacao) + '</small></span><a class="btn btn-contorno btn-sm" href="#/comunicacao">Ver</a></li>';
+    if (d.mensagens && d.mensagens.length) h += '<li><span>' + d.mensagens.length + ' mensagem(ns) do portal (simulação)<small>Comunicação</small></span><a class="btn btn-contorno btn-sm" href="#/comunicacao">Ver</a></li>';
+    return h;
+  }
+  function msgsSimHtml() {
+    var d = sim(), h = '';
+    if (d.remarcacao) h += '<li><span>Paciente Exemplo<small>Pede remarcação para ' + esc(d.remarcacao) + ' (simulação)</small></span>' + st('Pendente') + '</li>';
+    (d.mensagens || []).forEach(function (m) { h += '<li><span>Paciente Exemplo<small>' + esc(m[1]) + ' (simulação)</small></span>' + st('Pendente') + '</li>'; });
+    return h;
+  }
+
   var PAGINAS = {};
 
   /* ---------- Dashboard ---------- */
@@ -95,7 +111,7 @@
       '<div class="grade g2"><article class="cartao"><h3>Receita demonstrativa (mil R$)</h3>' + barras([3.2, 3.8, 4.1, 4.6, 4.4, 5.0], ['jan', 'fev', 'mar', 'abr', 'mai', 'jun']) + '</article>' +
       '<article class="cartao"><h3>Próximos atendimentos</h3><ul class="lista-simples">' +
       [['24/06 · 09:00', 'Paciente Exemplo 01', 'Retorno'], ['24/06 · 15:30', 'Paciente Exemplo', 'Retorno'], ['25/06 · 10:30', 'Paciente Exemplo 02', 'Retorno'], ['26/06 · 14:00', 'Paciente Exemplo 05', 'Individual']].map(function (a) { return '<li><span>' + a[1] + '<small>' + a[0] + '</small></span>' + st('Agendada').replace('Agendada', a[2]) + '</li>'; }).join('') + '</ul></article>' +
-      '<article class="cartao"><h3>Alertas administrativos</h3><ul class="lista-simples"><li><span>3 cobranças vencidas<small>Financeiro</small></span><a class="btn btn-contorno btn-sm" href="#/financeiro">Ver</a></li><li><span>2 consultas sem confirmação<small>Agenda</small></span><a class="btn btn-contorno btn-sm" href="#/agenda">Ver</a></li><li><span>1 paciente com dados ausentes<small>Prontuário</small></span><a class="btn btn-contorno btn-sm" href="#/pacientes">Ver</a></li></ul></article>' +
+      '<article class="cartao"><h3>Alertas administrativos</h3><ul class="lista-simples">' + alertasSim() + '<li><span>3 cobranças vencidas<small>Financeiro</small></span><a class="btn btn-contorno btn-sm" href="#/financeiro">Ver</a></li><li><span>2 consultas sem confirmação<small>Agenda</small></span><a class="btn btn-contorno btn-sm" href="#/agenda">Ver</a></li><li><span>1 paciente com dados ausentes<small>Prontuário</small></span><a class="btn btn-contorno btn-sm" href="#/pacientes">Ver</a></li></ul></article>' +
       '<article class="cartao"><h3>Atividades recentes</h3><ul class="lista-simples"><li><span>Plano alimentar revisado<small>Paciente Exemplo · hoje</small></span></li><li><span>Pagamento confirmado<small>Paciente Exemplo 02 · ontem</small></span></li><li><span>Novo cadastro<small>Paciente Exemplo 07 · 01/04</small></span></li></ul></article></div>';
   };
 
@@ -245,7 +261,7 @@
       for (var i = 1; i <= 30; i++) { m += '<div class="cel2">' + i + ([3, 10, 17, 24].indexOf(i) > -1 ? '<i>2 consultas</i>' : ([8, 15, 22, 29].indexOf(i) > -1 ? '<i>1 consulta</i>' : '')) + '</div>'; }
       return '<h3 style="margin-bottom:.8rem">Junho de 2026</h3>' + m + '</div>';
     }
-    return tabela(['Data', 'Hora', 'Paciente', 'Tipo', 'Modalidade', 'Status'], [['24/06', '09:00', 'Paciente Exemplo 01', 'Retorno', 'Online', 'Confirmada'], ['24/06', '15:30', 'Paciente Exemplo', 'Retorno', 'Online', 'A confirmar'], ['25/06', '10:30', 'Paciente Exemplo 02', 'Retorno', 'Online', 'Confirmada'], ['26/06', '14:00', 'Paciente Exemplo 05', 'Individual', 'Presencial', 'Confirmada']].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + st(r[5]) + '</td></tr>'; }));
+    return tabela(['Data', 'Hora', 'Paciente', 'Tipo', 'Modalidade', 'Status'], [['24/06', '09:00', 'Paciente Exemplo 01', 'Retorno', 'Online', 'Confirmada'], ['24/06', '15:30', 'Paciente Exemplo', 'Retorno', 'Online', 'A confirmar'], ['25/06', '10:30', 'Paciente Exemplo 02', 'Retorno', 'Online', 'Confirmada'], ['26/06', '14:00', 'Paciente Exemplo 05', 'Individual', 'Presencial', 'Confirmada']].concat(sim().agendamento ? [[sim().agendamento.data + ' (sim.)', sim().agendamento.hora, 'Paciente Exemplo', sim().agendamento.servico, 'Online', 'A confirmar']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + st(r[5]) + '</td></tr>'; }));
   }
 
   /* ---------- Financeiro ---------- */
@@ -282,7 +298,7 @@
     return titulo('Comunicação e automações', 'Central de mensagens. Nada é enviado nesta fase.') +
       '<div class="grade g2"><article class="cartao"><h3>Central de automações</h3>' + AUT.map(function (a) { return '<label class="interruptor" style="font-weight:400;color:var(--grafite);margin:0"><span>' + a[0] + '<small style="display:block;color:var(--cinza)">' + a[1] + '</small></span><input type="checkbox"' + (a[2] ? ' checked' : '') + '></label>'; }).join('') + '<p class="nao-conectado" style="margin-top:.8rem">WhatsApp Business Cloud API (oficial): não conectado</p></article>' +
       '<div class="grade"><article class="cartao"><h3>Exemplo de fluxo — consulta às 15h</h3><div class="fluxo"><div><b>Ao agendar</b>Confirmação</div><div><b>14h do dia anterior</b>Lembrete de 24 horas</div><div><b>14h</b>Lembrete de 1 hora</div><div><b>14h50</b>Link do Meet</div></div><p style="font-size:.82rem;margin-top:.6rem">Se o horário mudar ou a consulta for cancelada, os envios programados são atualizados ou cancelados. O servidor controla os horários; a API do WhatsApp só envia.</p></article>' +
-      '<article class="cartao"><h3>Caixa de entrada (exemplo)</h3><ul class="lista-simples"><li><span>Paciente Exemplo<small>Posso remarcar para a tarde?</small></span>' + st('Pendente') + '</li><li><span>Paciente Exemplo 02<small>Obrigada pelo material!</small></span></li></ul></article></div></div>';
+      '<article class="cartao"><h3>Caixa de entrada (exemplo)</h3><ul class="lista-simples">' + msgsSimHtml() + '<li><span>Paciente Exemplo<small>Posso remarcar para a tarde?</small></span>' + st('Pendente') + '</li><li><span>Paciente Exemplo 02<small>Obrigada pelo material!</small></span></li></ul></article></div></div>';
   };
 
   /* ---------- Relatórios ---------- */
@@ -307,7 +323,8 @@
       '<div class="grade g2"><article class="cartao"><h3>Perfil profissional</h3><form class="form-linha" onsubmit="return false" style="grid-template-columns:1fr">' + campo('Nome profissional', 'A definir') + campo('Registro profissional', 'A definir') + campo('Logotipo e fotografia', 'A definir') + '</form><p class="nao-conectado" style="margin-top:.6rem">Nenhum dado profissional foi inventado.</p></article>' +
       '<article class="cartao"><h3>Integrações futuras</h3><ul class="lista-simples">' + ['OpenAI API', 'WhatsApp Business Cloud API', 'Google Calendar', 'Google Meet', 'Asaas / Mercado Pago', 'Geração de PDF'].map(function (i) { return '<li><span>' + i + '</span><span class="nao-conectado">Não conectado</span></li>'; }).join('') + '</ul></article>' +
       '<article class="cartao"><h3>Permissões</h3><ul class="lista-simples"><li><span>Profissional<small>Acesso total ao próprio ambiente</small></span>' + st('Ativa') + '</li><li><span>Assistente administrativo<small>Agenda e financeiro, sem prontuário</small></span>' + st('Inativa') + '</li><li><span>Paciente<small>Apenas as próprias informações</small></span>' + st('Ativa') + '</li></ul></article>' +
-      '<article class="cartao"><h3>Segurança e LGPD</h3><ul class="lista-simples"><li>Autenticação e controle de acesso</li><li>Registro de operações</li><li>Criptografia e backups</li><li>Separação entre dados clínicos e administrativos</li><li>Dados de cada profissional isolados (preparado para expansão)</li></ul></article></div>';
+      '<article class="cartao"><h3>Segurança e LGPD</h3><ul class="lista-simples"><li>Autenticação e controle de acesso</li><li>Registro de operações</li><li>Criptografia e backups</li><li>Separação entre dados clínicos e administrativos</li><li>Dados de cada profissional isolados (preparado para expansão)</li></ul></article>' +
+      '<article class="cartao"><h3>Simulações</h3><p>Limpa agendamentos, mensagens e remarcações simulados.</p><p style="margin-top:.8rem"><button class="btn btn-contorno btn-sm" id="limpar">Limpar simulações</button></p></article></div>';
   };
 
   /* ---------- Roteador ---------- */
@@ -341,6 +358,7 @@
     var b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'abrir') { document.getElementById('lateral').classList.toggle('aberta'); return; }
+    if (b.id === 'limpar') { if (window.Demo) Demo.reset(); toast('Simulações limpas.'); render(); return; }
     if (b.dataset.toast) { toast(b.dataset.toast); return; }
     if (b.dataset.visao) { visao = b.dataset.visao; render(); return; }
     if (b.dataset.rel) { relTipo = b.dataset.rel; render(); return; }

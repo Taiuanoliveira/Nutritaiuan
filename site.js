@@ -261,7 +261,7 @@
     } else if (ag.passo === 4) {
       h += '<h3>Condições comerciais</h3><div class="cartao" style="margin-top:1rem"><p><strong>' + ag.servico + '</strong><br>' + ag.data + ' às ' + ag.hora + '<br>Valor: a configurar futuramente<br>Pagamento: não haverá cobrança nesta simulação</p></div>';
     } else {
-      h += '<div class="cartao centro"><div class="icone" style="margin:0 auto">' + ic('check') + '</div><h3>Simulação concluída</h3><p>' + ag.servico + ' · ' + ag.data + ' às ' + ag.hora + '<br><strong>Nenhum agendamento foi realizado.</strong></p><p style="margin-top:1rem"><button class="btn btn-contorno btn-sm" data-acao="reiniciar">Recomeçar</button></p></div>';
+      h += '<div class="cartao centro"><div class="icone" style="margin:0 auto">' + ic('check') + '</div><h3>Simulação concluída</h3><p>' + ag.servico + ' · ' + ag.data + ' às ' + ag.hora + '<br><strong>Nenhum agendamento foi realizado.</strong></p><p style="margin-top:.8rem;font-size:.88rem">Veja essa simulação no <a href="portal.html#/consultas" style="color:var(--verde);font-weight:600">portal do paciente</a> e no <a href="painel.html#/agenda" style="color:var(--verde);font-weight:600">painel profissional</a>.</p><p style="margin-top:1rem"><button class="btn btn-contorno btn-sm" data-acao="reiniciar">Recomeçar</button></p></div>';
     }
     if (ag.passo < 5) {
       var pode = (ag.passo === 1 && ag.servico) || (ag.passo === 2 && ag.data) || (ag.passo === 3 && ag.hora) || ag.passo === 4;
@@ -329,7 +329,7 @@
     if (t.dataset && t.dataset.hora) { ag.hora = t.dataset.hora; pintarAgendamento(); return; }
     if (t.dataset && t.dataset.acao) {
       var a = t.dataset.acao;
-      if (a === 'avancar' && !t.disabled) ag.passo++;
+      if (a === 'avancar' && !t.disabled) { ag.passo++; if (ag.passo === 5 && window.Demo) Demo.set('agendamento', { servico: ag.servico, data: ag.data, hora: ag.hora }); }
       if (a === 'voltar') ag.passo--;
       if (a === 'reiniciar') ag = { passo: 1, servico: null, data: null, hora: null };
       pintarAgendamento();

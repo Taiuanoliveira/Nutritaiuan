@@ -111,12 +111,23 @@
   }
 
   /* ---------- Páginas ---------- */
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function simAg() { return window.Demo ? Demo.get().agendamento : null; }
+  function msgsSim() { return (window.Demo ? Demo.get().mensagens || [] : []).map(function (m) { return ['eu', esc(m[1]), m[2]]; }); }
+  function kpiProx() {
+    var a = simAg();
+    return a ? '<div class="kpi"><small>Próxima consulta</small><b>' + esc(a.data) + ' · ' + esc(a.hora) + '</b>' + st('A confirmar') + '</div>' : '<div class="kpi"><small>Próxima consulta</small><b>24/06 · 15:30</b>' + st('Agendada') + '</div>';
+  }
+  function avisoSim() {
+    var a = simAg();
+    return a ? '<div class="privado"><p><strong>Simulação feita no site:</strong> ' + esc(a.servico) + ', ' + esc(a.data) + ' às ' + esc(a.hora) + '. Nada foi agendado de verdade.</p></div>' : '';
+  }
   var PAGINAS = {};
 
   PAGINAS['visao-geral'] = function () {
-    return titulo('Olá, Paciente Exemplo', 'Resumo do seu acompanhamento.') +
+    return titulo('Olá, Paciente Exemplo', 'Resumo do seu acompanhamento.') + avisoSim() +
       '<div class="kpis">' +
-      '<div class="kpi"><small>Próxima consulta</small><b>24/06 · 15:30</b>' + st('Agendada') + '</div>' +
+      kpiProx() +
       '<div class="kpi"><small>Pendência financeira</small><b>1 cobrança</b>' + st('Pendente') + '</div>' +
       '<div class="kpi"><small>Documentos disponíveis</small><b>4</b><span class="status s-cinza">2 novos</span></div>' +
       '<div class="kpi"><small>Materiais recebidos</small><b>3</b><span class="status s-cinza">demonstrativo</span></div></div>' +
@@ -146,7 +157,7 @@
 
   PAGINAS.consultas = function () {
     return titulo('Minhas consultas', 'Histórico e próximos atendimentos.') +
-      tabela(['Data', 'Tipo', 'Modalidade', 'Status', ''], CONSULTAS.map(function (c) {
+      tabela(['Data', 'Tipo', 'Modalidade', 'Status', ''], CONSULTAS.concat(simAg() ? [[simAg().data + ' (simulação)', simAg().servico, 'Online', 'A confirmar']] : []).map(function (c) {
         var meet = c[3] === 'Agendada' ? '<button class="btn btn-contorno btn-sm" data-toast="Demonstração: o link do Meet seria exibido aqui.">Link da consulta</button>' : '';
         return '<tr><td>' + c[0] + '</td><td>' + c[1] + '</td><td>' + c[2] + '</td><td>' + st(c[3]) + '</td><td>' + meet + '</td></tr>';
       }));
@@ -158,7 +169,7 @@
       '<p style="margin-top:1rem;font-size:.82rem"><span class="status s-ok">verde claro</span> consulta realizada · <span class="status" style="background:var(--verde);color:#fff">verde</span> consulta agendada</p></article>' +
       '<article class="cartao"><h3>Próxima consulta</h3><p>24/06/2026 às 15:30 · Online</p><p style="margin:1rem 0 .4rem"><b>Pedir remarcação</b></p>' +
       '<div class="opcoes" id="horarios">' + ['25/06 · 09:00', '25/06 · 14:00', '26/06 · 10:30'].map(function (h) { return '<button class="opcao" data-hor="' + h + '">' + h + '</button>'; }).join('') + '</div>' +
-      '<p style="margin-top:1rem"><button class="btn btn-primario btn-sm" data-toast="Demonstração: nenhum horário foi alterado.">Solicitar remarcação</button></p></article></div>';
+      '<p style="margin-top:1rem"><button class="btn btn-primario btn-sm" id="remarcar">Solicitar remarcação</button></p></article></div>';
   };
 
   PAGINAS.pagamentos = function () {
@@ -196,7 +207,7 @@
 
   PAGINAS.mensagens = function () {
     return titulo('Mensagens', 'Conversa demonstrativa. Nenhuma mensagem é enviada.') +
-      '<article class="cartao"><div class="chat" id="chat">' + MSGS.map(balao).join('') + '</div>' +
+      '<article class="cartao"><div class="chat" id="chat">' + MSGS.concat(msgsSim()).map(balao).join('') + '</div>' +
       '<form class="campo" style="margin-top:1rem" id="form-msg"><input type="text" id="txt-msg" placeholder="Escreva uma mensagem (apenas demonstração)" aria-label="Mensagem"><button class="btn btn-primario btn-sm" type="submit">Enviar</button></form></article>';
   };
   function balao(m) { return '<div class="msg ' + m[0] + '">' + m[1] + '<small>' + m[2] + '</small></div>'; }
@@ -215,7 +226,8 @@
       sw('Lembrete de consulta', true) + sw('Aviso de novo documento', true) + sw('Aviso de pagamento', false) + sw('Comunicados', true) +
       '<p style="font-size:.8rem;margin-top:.8rem">Futuramente poderão ser enviadas por WhatsApp. Nada é enviado agora.</p></article>' +
       '<article class="cartao"><h3>Segurança e privacidade</h3><div class="form-linha" style="grid-template-columns:1fr"><div><label>Senha atual</label><input type="password" value="••••••••"></div><div><label>Nova senha</label><input type="password"></div></div>' +
-      '<p style="margin-top:1rem"><button class="btn btn-primario btn-sm" data-toast="Demonstração: nada foi alterado.">Atualizar</button></p></article></div>';
+      '<p style="margin-top:1rem"><button class="btn btn-primario btn-sm" data-toast="Demonstração: nada foi alterado.">Atualizar</button></p></article>' +
+      '<article class="cartao"><h3>Simulações</h3><p>Limpa agendamento, mensagens e remarcação simulados.</p><p style="margin-top:.8rem"><button class="btn btn-contorno btn-sm" id="limpar">Limpar simulações</button></p></article></div>';
   };
 
   /* ---------- Roteador ---------- */
@@ -245,6 +257,13 @@
     var b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'abrir') { document.getElementById('lateral').classList.toggle('aberta'); return; }
+    if (b.id === 'remarcar') {
+      var sel = document.querySelector('#horarios .sel');
+      if (!sel) { toast('Escolha um horário primeiro.'); return; }
+      if (window.Demo) Demo.set('remarcacao', sel.dataset.hor);
+      toast('Solicitação registrada (demonstração). Aparece no painel.'); return;
+    }
+    if (b.id === 'limpar') { if (window.Demo) Demo.reset(); toast('Simulações limpas.'); render(); return; }
     if (b.dataset.toast) { toast(b.dataset.toast); return; }
     if (b.dataset.hor) {
       document.querySelectorAll('#horarios .opcao').forEach(function (o) { o.classList.remove('sel'); });
@@ -261,6 +280,7 @@
     d.textContent = v;
     var s = document.createElement('small'); s.textContent = 'agora (demo — não enviada)';
     d.appendChild(s); c.appendChild(d); c.scrollTop = c.scrollHeight; i.value = '';
+    if (window.Demo) { var l = Demo.get().mensagens || []; l.push(['eu', v, 'enviada (demo)']); Demo.set('mensagens', l); }
   });
   window.addEventListener('hashchange', render);
   render();
