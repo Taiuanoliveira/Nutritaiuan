@@ -158,3 +158,6 @@ footer.rodape p{color:#a9c9b9;font-size:.85rem}
   section.bloco{padding:3rem 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.pular{position:absolute;left:-9999px;top:0;background:#fff;color:var(--verde-escuro);padding:.6rem 1rem;z-index:100;border-radius:0 0 10px 0;font-weight:600}
+.pular:focus{left:0}

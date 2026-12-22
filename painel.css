@@ -53,3 +53,5 @@
 .pront>section{min-width:0}
 .pront .grade.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:1.1rem}}
+
+.grade>*{min-width:0}
