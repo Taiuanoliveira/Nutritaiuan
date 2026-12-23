@@ -1,6 +1,8 @@
 /* Site público — PROTÓTIPO. Todos os dados abaixo são demonstrativos. */
 (function () {
   'use strict';
+  var ID = window.IDENTIDADE || {}, SB = ID.sobre || {}, CT = ID.contato || {};
+  var esc = (window.Ident && Ident.esc) || function (t) { return String(t); };
 
   /* ---------- Ícones ---------- */
   var P = {
@@ -95,6 +97,8 @@
     return '<div class="cabecalho-pagina"><div class="container"><span class="etiqueta">' + (etiqueta || 'Protótipo') + '</span><h1>' + titulo + '</h1><p>' + texto + '</p></div></div>';
   }
   function fotoBox(clara) {
+    var u = window.Ident ? Ident.urlSegura(ID.fotoUrl) : '';
+    if (u) return '<img src="' + esc(u) + '" alt="Foto de ' + esc(Ident.nome()) + '" loading="lazy" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:24px">';
     return '<div class="foto' + (clara ? ' clara' : '') + '">' + ic('camera', 40).replace('width="40" height="40"', 'width="40" height="40"') + '<div><strong>Espaço para fotografia profissional</strong><br>Imagem demonstrativa</div></div>';
   }
   function cartaoServico(s) {
@@ -116,8 +120,8 @@
     return '' +
       '<section class="hero"><div class="container"><div>' +
       '<span class="etiqueta" style="color:#8be0b3">Nutrição · protótipo</span>' +
-      '<h1>Cuidado nutricional <em>claro</em>, organizado e feito para você</h1>' +
-      '<p>Texto demonstrativo de apresentação. Aqui ficará a proposta de trabalho, com linguagem acolhedora e profissional.</p>' +
+      '<h1>' + (ID.heroTitulo ? esc(ID.heroTitulo) : 'Cuidado nutricional <em>claro</em>, organizado e feito para você') + '</h1>' +
+      '<p>' + (ID.heroTexto ? esc(ID.heroTexto) : 'Texto demonstrativo de apresentação. Aqui ficará a proposta de trabalho, com linguagem acolhedora e profissional.') + '</p>' +
       '<div class="acoes"><a class="btn btn-primario" href="#/servicos">Conhecer serviços</a><a class="btn btn-contorno" href="#/como-funciona">Como funciona</a></div>' +
       '</div>' + fotoBox(false) + '</div></section>' +
 
@@ -150,16 +154,17 @@
 
   PAGINAS.sobre = function () {
     var campos = [
-      ['Apresentação pessoal', 'Texto sobre você, escrito futuramente com informações verdadeiras.'],
-      ['Formação acadêmica', 'Instituição, curso e ano — a preencher.'],
-      ['Especializações', 'Cursos e pós-graduações — a preencher.'],
-      ['Experiência profissional', 'Locais e períodos — a preencher.'],
-      ['Filosofia de trabalho', 'Seus princípios de atendimento — a preencher.'],
-      ['Informações profissionais e registro', 'Registro profissional, quando aplicável — a preencher.']
+      ['Apresentação pessoal', 'Texto sobre você, escrito futuramente com informações verdadeiras.', SB.apresentacao],
+      ['Formação acadêmica', 'Instituição, curso e ano — a preencher.', SB.formacao],
+      ['Especializações', 'Cursos e pós-graduações — a preencher.', SB.especializacoes],
+      ['Experiência profissional', 'Locais e períodos — a preencher.', SB.experiencia],
+      ['Filosofia de trabalho', 'Seus princípios de atendimento — a preencher.', SB.filosofia],
+      ['Informações profissionais e registro', 'Registro profissional, quando aplicável — a preencher.', SB.registro || ID.registro]
     ];
-    return cabecalho('Sobre mim', 'Todos os campos desta página são demonstrativos. Nenhuma formação, registro ou especialização foi atribuída.') +
+    var algum = campos.some(function (c) { return c[2]; });
+    return cabecalho('Sobre mim', algum ? 'Quem atende você.' : 'Todos os campos desta página são demonstrativos. Nenhuma formação, registro ou especialização foi atribuída.', algum ? (ID.nome ? esc(ID.nome) : 'Perfil') : null) +
       '<section class="bloco"><div class="container"><div class="grade g2" style="align-items:start"><div>' + fotoBox(true) + '</div><div class="grade">' +
-      campos.map(function (c) { return '<article class="cartao"><span class="tag demo">Campo a preencher</span><h3>' + c[0] + '</h3><p>' + c[1] + '</p></article>'; }).join('') +
+      campos.map(function (c) { return c[2] ? '<article class="cartao"><h3>' + c[0] + '</h3><p>' + esc(c[2]) + '</p></article>' : '<article class="cartao"><span class="tag demo">Campo a preencher</span><h3>' + c[0] + '</h3><p>' + c[1] + '</p></article>'; }).join('') +
       '</div></div></div></section>';
   };
 
@@ -273,19 +278,26 @@
   }
 
   PAGINAS.entrar = function () {
-    return cabecalho('Entrar', 'Acesso demonstrativo aos ambientes do protótipo. Não existe login real.') +
-      '<section class="bloco"><div class="container"><div class="grade g2" style="max-width:820px;margin:auto">' +
-      '<article class="cartao">' + icone('user') + '<h3>Portal do paciente</h3><p>Visão do paciente, com dados fictícios.</p><p style="margin-top:1rem"><a class="btn btn-primario btn-sm" href="portal.html">Abrir portal (Fase 3)</a></p></article>' +
-      '<article class="cartao">' + icone('chart') + '<h3>Painel profissional</h3><p>Área administrativa, com dados fictícios.</p><p style="margin-top:1rem"><a class="btn btn-primario btn-sm" href="painel.html">Abrir painel (Fase 4)</a></p></article>' +
-      '</div><p class="centro" style="margin-top:1.5rem;font-size:.85rem">Os dois ambientes ainda serão construídos nas próximas fases.</p></div></section>';
+    return cabecalho('Entrar', 'Login real (módulo em teste) e acesso demonstrativo aos ambientes do protótipo.') +
+      '<section class="bloco"><div class="container"><article class="cartao" style="max-width:820px;margin:0 auto 1.2rem"><span class="tag">Módulo em teste</span><h3>Minha conta (login real)</h3><p>Entre com o Google ou com e-mail e senha, ou crie sua conta. O cadastro pede nome completo e WhatsApp. Só funciona depois de configurar o Firebase.</p><p style="margin-top:1rem"><a class="btn btn-primario btn-sm" href="conta.html">Entrar</a> <a class="btn btn-contorno btn-sm" href="conta.html?aba=cadastro">Criar conta</a></p></article><div class="grade g2" style="max-width:820px;margin:auto">' +
+      '<article class="cartao">' + icone('user') + '<h3>Portal do paciente</h3><p>Visão do paciente, com dados fictícios.</p><p style="margin-top:1rem"><a class="btn btn-primario btn-sm" href="portal.html">Abrir portal (demonstração)</a></p></article>' +
+      '<article class="cartao">' + icone('chart') + '<h3>Painel profissional</h3><p>Área administrativa, com dados fictícios.</p><p style="margin-top:1rem"><a class="btn btn-primario btn-sm" href="painel.html">Abrir painel (demonstração)</a></p></article>' +
+      '</div><p class="centro" style="margin-top:1.5rem;font-size:.85rem">O portal e o painel usam dados fictícios e ainda não estão ligados à conta real.</p></div></section>';
   };
 
   /* ---------- Rodapé ---------- */
   function rodape() {
-    return '<div class="container"><div class="grade g3"><div><h3>Seu Nome Profissional</h3><p>Espaço demonstrativo para um futuro consultório de Nutrição. Nome, logotipo e dados profissionais serão inseridos futuramente.</p></div>' +
+    var linhasContato = [];
+    if (CT.email) linhasContato.push('<a href="mailto:' + esc(CT.email) + '">' + esc(CT.email) + '</a>');
+    var wa = String(CT.whatsapp || '').replace(/\D/g, '');
+    if (wa) linhasContato.push('<a href="https://wa.me/55' + wa + '" rel="noopener">WhatsApp</a>');
+    if (CT.instagram) linhasContato.push('<a href="https://instagram.com/' + encodeURIComponent(CT.instagram) + '" rel="noopener">Instagram</a>');
+    if (CT.cidade) linhasContato.push('<p>' + esc(CT.cidade) + '</p>');
+    var bloco1 = ID.nome ? '<div><h3>' + esc(ID.nome) + '</h3><p>' + esc(ID.areaAtuacao || 'Nutrição') + (ID.registro ? ' · ' + esc(ID.registro) : '') + '</p>' + linhasContato.join('') + '</div>' : '<div><h3>Seu Nome Profissional</h3><p>Espaço demonstrativo para um futuro consultório de Nutrição. Nome, logotipo e dados profissionais serão inseridos futuramente.</p>' + linhasContato.join('') + '</div>';
+    return '<div class="container"><div class="grade g3">' + bloco1 +
       '<div><h3>Navegação</h3>' + MENU.slice(0, 5).map(function (m) { return '<a href="#/' + m[0] + '">' + m[1] + '</a>'; }).join('') + '</div>' +
       '<div><h3>Mais</h3>' + MENU.slice(5).map(function (m) { return '<a href="#/' + m[0] + '">' + m[1] + '</a>'; }).join('') + '<a href="#/entrar">Entrar</a></div></div>' +
-      '<div class="base">Protótipo sem funcionamento real. Não há atendimento, pagamentos ou coleta de dados. Contato, registro profissional e política de privacidade: a definir.</div></div>';
+      '<div class="base">Protótipo sem atendimento nem pagamentos reais. A página Minha conta é um módulo em teste e só funciona depois de configurar o Firebase. Política de privacidade: a definir.</div></div>';
   }
 
   /* ---------- Roteador ---------- */

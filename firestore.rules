@@ -1,0 +1,116 @@
+rules_version = '2';
+
+// ============================================================================
+// REGRAS DO FIRESTORE — Módulo 1 (contas)
+// Cole o conteúdo deste arquivo inteiro em: Firebase Console > Firestore Database > Regras
+// e clique em "Publicar". Tudo que não está liberado aqui fica NEGADO.
+// ============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funções auxiliares ----------
+    function entrou() {
+      return request.auth != null;
+    }
+    function emailVerificado() {
+      return request.auth.token.email_verified == true;
+    }
+    function docUsuario(id) {
+      return /databases/$(database)/documents/users/$(id);
+    }
+    function ehProfissional() {
+      return entrou()
+        && exists(docUsuario(request.auth.uid))
+        && get(docUsuario(request.auth.uid)).data.papel == 'profissional';
+    }
+    function contador() {
+      return /databases/$(database)/documents/meta/contadorPacientes;
+    }
+
+    // ---------- Validações de campos ----------
+    function nomeValido(n) {
+      return n is string && n.size() >= 5 && n.size() <= 100 && n.matches('.* .*');
+    }
+    // +55 + DDD (2 dígitos) + 9 + 8 dígitos
+    function whatsappValido(w) {
+      return w is string && w.matches('^\\+55[1-9][0-9]9[0-9]{8}$');
+    }
+    // vazio, ou imagem hospedada no Cloudinary (https)
+    function fotoValida(f) {
+      return f is string && (f == '' || (f.size() <= 500 && f.matches('^https://res\\.cloudinary\\.com/.+')));
+    }
+
+    // ---------- Contador de pacientes (número permanente, nunca repetido) ----------
+    // Crie o documento meta/contadorPacientes à mão, com  ultimo = 0  (número).
+    match /meta/contadorPacientes {
+      allow get: if entrou();
+      allow list: if false;
+      allow create, delete: if false;
+      // Só pode subir de 1 em 1, e só junto com a criação do próprio perfil.
+      allow update: if entrou()
+        && emailVerificado()
+        && request.resource.data.keys().hasOnly(['ultimo'])
+        && request.resource.data.ultimo is int
+        && request.resource.data.ultimo == resource.data.ultimo + 1
+        && !exists(docUsuario(request.auth.uid))
+        && existsAfter(docUsuario(request.auth.uid));
+    }
+
+    // ---------- Perfis ----------
+    match /users/{uid} {
+
+      // Cada pessoa lê o próprio perfil. O profissional lê todos.
+      allow get: if entrou() && (request.auth.uid == uid || ehProfissional());
+      allow list: if ehProfissional();
+
+      // Criação: só o próprio dono, com e-mail confirmado, como paciente,
+      // com número = próximo do contador (atualizado na mesma operação).
+      allow create: if entrou()
+        && request.auth.uid == uid
+        && emailVerificado()
+        && request.resource.data.keys().hasOnly(['uid', 'numero', 'nome', 'whatsapp', 'email', 'foto', 'papel', 'situacao', 'consentimento', 'criadoEm', 'atualizadoEm'])
+        && request.resource.data.keys().hasAll(['uid', 'numero', 'nome', 'whatsapp', 'email', 'foto', 'papel', 'situacao', 'consentimento', 'criadoEm', 'atualizadoEm'])
+        && request.resource.data.uid == uid
+        && request.resource.data.papel == 'paciente'
+        && request.resource.data.situacao == 'ativo'
+        && request.resource.data.email == request.auth.token.email
+        && nomeValido(request.resource.data.nome)
+        && whatsappValido(request.resource.data.whatsapp)
+        && fotoValida(request.resource.data.foto)
+        && request.resource.data.consentimento.keys().hasOnly(['aceito', 'versao', 'em'])
+        && request.resource.data.consentimento.aceito == true
+        && request.resource.data.consentimento.versao is string
+        && request.resource.data.consentimento.versao.size() <= 30
+        && request.resource.data.consentimento.em == request.time
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.numero is int
+        && getAfter(contador()).data.ultimo == get(contador()).data.ultimo + 1
+        && request.resource.data.numero == getAfter(contador()).data.ultimo;
+
+      // O próprio usuário altera SÓ nome, whatsapp e foto.
+      // (papel, número, e-mail, situação e consentimento ficam protegidos.)
+      allow update: if entrou()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'whatsapp', 'foto', 'atualizadoEm'])
+        && nomeValido(request.resource.data.nome)
+        && whatsappValido(request.resource.data.whatsapp)
+        && fotoValida(request.resource.data.foto)
+        && request.resource.data.atualizadoEm == request.time;
+
+      // O profissional altera SÓ a situação (ativo, pausado, encerrado).
+      allow update: if ehProfissional()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['situacao', 'atualizadoEm'])
+        && request.resource.data.situacao in ['ativo', 'pausado', 'encerrado']
+        && request.resource.data.atualizadoEm == request.time;
+
+      // Ninguém apaga perfil pelo navegador (pedidos de exclusão, LGPD, são tratados à parte).
+      allow delete: if false;
+    }
+
+    // ---------- Todo o resto: negado ----------
+    match /{outro=**} {
+      allow read, write: if false;
+    }
+  }
+}

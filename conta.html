@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Minha conta — Módulo em teste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="conta.css">
+</head>
+<body>
+<a class="pular" href="#" onclick="document.getElementById('principal').focus();return false">Pular para o conteúdo</a>
+<div class="demo-banner"><strong>MÓDULO EM TESTE</strong> — login e cadastro reais. O portal e o painel continuam demonstrativos. · <a href="index.html" style="color:#9be3bf;text-decoration:underline">Voltar ao site</a></div>
+
+<header class="topo">
+  <div class="container">
+    <a href="index.html" class="marca" aria-label="Início do site">
+      <span class="logo" data-ident="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4-3-7-6.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 3.5-3 7-7 10z"/></svg>
+      </span>
+      <span><span data-ident="nome">Seu Nome Profissional</span><small>Minha conta</small></span>
+    </a>
+  </div>
+</header>
+
+<main id="principal" tabindex="-1" class="conta-wrap">
+  <div id="msg" class="aviso" role="alert" hidden></div>
+
+  <section id="v-carregando" class="cartao centro"><p>Carregando…</p></section>
+
+  <section id="v-config" class="cartao" hidden>
+    <h2>Firebase ainda não configurado</h2>
+    <p>Este módulo só funciona depois de preencher <strong>conta-config.js</strong> com os dados do seu projeto Firebase. O passo a passo está em <strong>GUIA-FIREBASE.md</strong>.</p>
+  </section>
+
+  <section id="v-erro" class="cartao" hidden>
+    <h2>Não foi possível carregar</h2>
+    <p id="erro-texto"></p>
+    <p class="linha-botoes"><button class="btn btn-primario btn-sm" id="b-tentar">Tentar de novo</button> <button class="btn btn-contorno btn-sm" id="b-sair-erro">Sair</button></p>
+  </section>
+
+  <section id="v-auth" class="cartao" hidden>
+    <div class="abas-auth" role="tablist" aria-label="Entrar ou criar conta">
+      <button role="tab" id="t-entrar" aria-selected="true" aria-controls="f-login">Entrar</button>
+      <button role="tab" id="t-criar" aria-selected="false" aria-controls="f-cadastro">Criar conta</button>
+    </div>
+
+    <form id="f-login" novalidate>
+      <div class="bloco-campo"><label for="l-email">E-mail</label><input type="email" id="l-email" autocomplete="email" required></div>
+      <div class="bloco-campo"><label for="l-senha">Senha</label><input type="password" id="l-senha" autocomplete="current-password" required></div>
+      <button class="btn btn-primario" type="submit" id="b-entrar" style="width:100%;justify-content:center">Entrar</button>
+      <p class="ajuda"><button type="button" class="link" id="b-esqueci">Esqueci minha senha</button></p>
+    </form>
+
+    <form id="f-cadastro" novalidate hidden>
+      <div class="bloco-campo"><label for="c-nome">Nome completo</label><input type="text" id="c-nome" autocomplete="name" required></div>
+      <div class="bloco-campo"><label for="c-whats">WhatsApp (com DDD)</label><input type="tel" id="c-whats" inputmode="numeric" autocomplete="tel-national" placeholder="(75) 99999-9999" required></div>
+      <div class="bloco-campo"><label for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" required></div>
+      <div class="bloco-campo"><label for="c-senha">Senha</label><input type="password" id="c-senha" autocomplete="new-password" required><p class="ajuda">Mínimo de 8 caracteres, com letras e números.</p></div>
+      <div class="bloco-campo"><label for="c-senha2">Repita a senha</label><input type="password" id="c-senha2" autocomplete="new-password" required></div>
+      <label class="consent"><input type="checkbox" id="c-consent"> <span>Concordo que meu nome, WhatsApp e e-mail sejam usados para criar meu cadastro e para contato sobre o acompanhamento. <em>(Política de privacidade: a definir.)</em></span></label>
+      <button class="btn btn-primario" type="submit" id="b-criar" style="width:100%;justify-content:center">Criar conta</button>
+    </form>
+
+    <div class="sep"><span>ou</span></div>
+    <button class="btn btn-contorno btn-google" type="button" id="b-google" style="width:100%;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      Continuar com o Google
+    </button>
+    <p class="ajuda" id="ajuda-google">Com o Google, pediremos seu nome completo e WhatsApp na próxima tela.</p>
+  </section>
+
+  <section id="v-verificar" class="cartao" hidden>
+    <h2>Confirme seu e-mail</h2>
+    <p>Enviamos um link de confirmação para <strong id="email-verificar"></strong>. Abra o e-mail, clique no link e volte aqui. Olhe também a caixa de spam.</p>
+    <p class="linha-botoes"><button class="btn btn-primario btn-sm" id="b-verifiquei">Já confirmei</button> <button class="btn btn-contorno btn-sm" id="b-reenviar">Reenviar e-mail</button></p>
+    <p class="ajuda"><button type="button" class="link" id="b-sair-verificar">Usar outro e-mail (sair)</button></p>
+  </section>
+
+  <section id="v-completar" class="cartao" hidden>
+    <h2>Complete seu cadastro</h2>
+    <p>Precisamos do seu nome completo e WhatsApp para finalizar.</p>
+    <form id="f-completar" novalidate>
+      <div class="bloco-campo"><label for="p-nome">Nome completo</label><input type="text" id="p-nome" autocomplete="name" required></div>
+      <div class="bloco-campo"><label for="p-whats">WhatsApp (com DDD)</label><input type="tel" id="p-whats" inputmode="numeric" autocomplete="tel-national" placeholder="(75) 99999-9999" required></div>
+      <label class="consent"><input type="checkbox" id="p-consent"> <span>Concordo que meu nome, WhatsApp e e-mail sejam usados para criar meu cadastro e para contato sobre o acompanhamento. <em>(Política de privacidade: a definir.)</em></span></label>
+      <button class="btn btn-primario" type="submit" id="b-concluir" style="width:100%;justify-content:center">Concluir cadastro</button>
+    </form>
+    <p class="ajuda"><button type="button" class="link" id="b-sair-completar">Sair</button></p>
+  </section>
+
+  <section id="v-conta" class="cartao" hidden>
+    <div class="perfil-topo">
+      <div id="avatar" class="avatar" aria-hidden="true"></div>
+      <div>
+        <h2 id="c-titulo" style="margin:0"></h2>
+        <p class="ajuda" style="margin:.2rem 0 0"><span id="c-codigo"></span> · <span id="c-papel"></span></p>
+      </div>
+    </div>
+
+    <form id="f-perfil" novalidate>
+      <div class="bloco-campo"><label for="e-email">E-mail</label><input type="email" id="e-email" readonly></div>
+      <div class="bloco-campo"><label for="e-nome">Nome completo</label><input type="text" id="e-nome" autocomplete="name" required></div>
+      <div class="bloco-campo"><label for="e-whats">WhatsApp</label><input type="tel" id="e-whats" inputmode="numeric" autocomplete="tel-national" required></div>
+      <button class="btn btn-primario btn-sm" type="submit" id="b-salvar">Salvar alterações</button>
+    </form>
+
+    <div class="bloco-foto">
+      <label for="e-foto">Foto de perfil</label>
+      <input type="file" id="e-foto" accept="image/jpeg,image/png,image/webp">
+      <p class="ajuda" id="ajuda-foto"></p>
+    </div>
+
+    <hr class="linha">
+    <p class="linha-botoes">
+      <a class="btn btn-contorno btn-sm" href="portal.html">Portal (demonstração)</a>
+      <a class="btn btn-contorno btn-sm" id="l-painel" href="painel.html" hidden>Painel (demonstração)</a>
+      <button class="btn btn-contorno btn-sm" id="b-sair">Sair</button>
+    </p>
+  </section>
+</main>
+
+<script src="identidade.js"></script>
+<script type="module" src="conta-tela.js"></script>
+</body>
+</html>

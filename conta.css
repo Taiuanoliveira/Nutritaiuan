@@ -1,0 +1,27 @@
+/* Tela de conta — complementa ../style.css */
+.conta-wrap{width:min(520px,100% - 2rem);margin:2rem auto 4rem}
+.conta-wrap h2{margin-bottom:.5rem}
+.conta-wrap [hidden]{display:none !important}
+.bloco-campo{margin-bottom:1rem}
+.bloco-campo input,.bloco-campo select{width:100%}
+input[type=tel],input[type=file]{font-family:inherit;font-size:.95rem;padding:.75rem 1rem;border:1px solid var(--linha);border-radius:10px;background:#fff;min-width:0}
+input[type=file]{width:100%;padding:.6rem}
+input[readonly]{background:var(--off);color:var(--cinza)}
+.ajuda{font-size:.82rem;color:var(--cinza);margin-top:.4rem}
+.link{background:none;border:0;color:var(--verde-escuro);text-decoration:underline;font-size:inherit;padding:0}
+.abas-auth{display:flex;gap:.3rem;margin-bottom:1.2rem;background:var(--off);border-radius:12px;padding:.25rem}
+.abas-auth button{flex:1;border:0;background:transparent;padding:.6rem;border-radius:10px;font-weight:600;color:var(--cinza)}
+.abas-auth button[aria-selected=true]{background:#fff;color:var(--verde-escuro);box-shadow:0 1px 4px rgba(18,61,45,.12)}
+.sep{display:flex;align-items:center;gap:.8rem;color:var(--cinza);font-size:.8rem;margin:1.2rem 0}
+.sep::before,.sep::after{content:'';flex:1;border-top:1px solid var(--linha)}
+.consent{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;color:var(--grafite);font-size:.82rem;margin:0 0 1rem}
+.consent input{margin-top:.2rem;accent-color:var(--verde);width:18px;height:18px;flex:none}
+.linha-botoes{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.aviso.erro{background:#FDECEC;border-color:#f3b7b7;color:#7a1d1d}
+.aviso.ok{background:var(--verde-claro);border-color:var(--verde);color:var(--verde-escuro)}
+#msg{margin-bottom:1rem}
+.perfil-topo{display:flex;gap:1rem;align-items:center;margin-bottom:1.4rem}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--verde-escuro),var(--verde));color:#fff;display:grid;place-items:center;font-family:var(--fonte-titulo);font-size:1.5rem;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.bloco-foto{margin-top:1.4rem}
+hr.linha{border:0;border-top:1px solid var(--linha);margin:1.4rem 0 0}

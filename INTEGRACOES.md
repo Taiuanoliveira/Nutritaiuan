@@ -2,7 +2,17 @@
 
 **Projeto:** plataforma digital para futuro consultório de Nutrição
 **Status:** protótipo visual. Nenhuma integração está ativa. Nenhum dado real é usado.
-**Fase:** 6 de 7 (preparação das integrações)
+**Fase:** 6 (integrações) · atualizado na Fase 8 com as decisões do Módulo 1
+
+---
+
+## 0. Decisões já tomadas (Fase 8)
+
+- **Banco e login:** Firebase (Authentication + Firestore), região São Paulo.
+- **Login:** Google e e-mail/senha. Em ambos, nome completo e WhatsApp são obrigatórios.
+- **Imagens:** Cloudinary (somente imagens não sensíveis).
+- **Segurança:** regras do Firestore em `firestore.rules`.
+- **Já implementado:** coleção `users` (perfil, papel, número permanente do paciente) e `meta/contadorPacientes`.
 
 ---
 
@@ -30,17 +40,19 @@ Aplicação web (Next.js + TypeScript)
 Servidor / funções (regras de negócio, webhooks, agendador)
    │        │         │          │          │
    ▼        ▼         ▼          ▼          ▼
-Banco     Armaz.   OpenAI   WhatsApp   Pagamentos
-Postgres  privado           Cloud API  Google Calendar/Meet
-(Supabase)
+Banco       Imagens   OpenAI   WhatsApp   Pagamentos
+Firestore   Cloudinary         Cloud API  Google Calendar/Meet
+(Firebase)
 ```
 
 - **Autenticação:** login com e-mail e senha, com verificação em duas etapas para o profissional.
-- **Permissões no banco:** regras por linha (Row Level Security no Supabase). O paciente só lê as próprias linhas.
+- **Permissões no banco:** regras do Firestore (já implementadas no Módulo 1). O paciente só lê o próprio perfil.
 - **Arquivos** (exames, PDFs, e-books pagos): armazenamento privado com links temporários.
 - **Agendador:** uma fila de tarefas programadas (por exemplo, "enviar lembrete às 14h"), que pode ser cancelada.
 
-**Custos e escolhas a revisar antes de construir:** plano do Supabase, mensagens do WhatsApp (cobradas por conversa/modelo), tarifas do provedor de pagamento, uso da API de IA.
+**Atenção ao servidor:** webhooks de pagamento, agendador de lembretes, WhatsApp e chamadas de IA precisam de código que roda fora do navegador. No Firebase isso é feito com Cloud Functions, que exigem o plano pago (Blaze, com cota gratuita e cartão cadastrado). Alternativas: um servidor próprio ou um serviço serverless de outro provedor. Decida isso antes do módulo de pagamentos.
+
+**Custos e escolhas a revisar antes de construir:** plano do Firebase, mensagens do WhatsApp (cobradas por conversa/modelo), tarifas do provedor de pagamento, uso da API de IA.
 
 ---
 
@@ -50,9 +62,9 @@ Todas as tabelas têm `id`, `profissional_id`, `criado_em`, `atualizado_em`.
 
 | Grupo | Tabela | Campos principais |
 |---|---|---|
-| Pessoas | `profissional` | nome, registro, contato, preferências |
+| Pessoas | `profissional` (futuro) | nome, registro, contato, preferências |
 | | `usuario` | e-mail, papel (profissional, paciente), situação |
-| | `paciente` | `codigo` (PAC-000128, nunca reutilizado), nome, contato, nascimento, situação |
+| | `users` (**implementado**) | `numero` (vira PAC-000128, nunca reutilizado), nome, whatsapp, e-mail, foto, papel, situação, consentimento |
 | Clínico | `prontuario_secao` | paciente, seção (19 tipos), conteúdo, visível_ao_paciente |
 | | `medida` | paciente, tipo (peso, altura, cintura…), valor, unidade, método, data, responsável |
 | | `consulta` | paciente, serviço, início, fim, modalidade, situação, link_meet |
